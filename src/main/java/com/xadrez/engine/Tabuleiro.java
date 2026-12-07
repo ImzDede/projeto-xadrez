@@ -157,7 +157,13 @@ public class Tabuleiro {
     boolean passant = this.comerPeaoEnPassant(p, cDestino);
     this.cadastrarPassant(p, cOrigem, cDestino);
 
-    TipoPeca tipoPecaCapturada = pecaCapturada != null ? pecaCapturada.getTipoPeca() : null;
+    TipoPeca tipoPecaCapturada = null;
+    if (passant) {
+      tipoPecaCapturada = TipoPeca.PEAO;
+    } else if (pecaCapturada != null) {
+      tipoPecaCapturada = pecaCapturada.getTipoPeca();
+    }
+
     return new InfoTabuleiroEHistorico(p.getTipoPeca(), cOrigem, tipoPecaCapturada, cDestino, cL.informarColuna(), cL.informarLinha(), passant, tipoRoque);
   }
 

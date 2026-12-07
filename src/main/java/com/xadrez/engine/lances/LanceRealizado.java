@@ -72,11 +72,6 @@ public class LanceRealizado {
       notacao += "x";
     }
 
-    if (passant) {
-      notacao += coordOrigem.getColunaNotacao();
-      notacao += "x";
-    }
-
     notacao += coordDestino.getNotacao();
 
     if (this.promocao != null) {
