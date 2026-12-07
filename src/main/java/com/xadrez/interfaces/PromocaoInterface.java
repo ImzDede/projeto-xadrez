@@ -7,12 +7,12 @@ import processing.core.PApplet;
 import processing.core.PImage;
 
 public class PromocaoInterface extends ElementoDeInterface {
-  private CorPeca cor;
+  private final CorPeca cor;
   private final TipoPeca[] tipos;
-  private PImage[][] imagensPecas;
-  private int direcao;
-  private Jogo jogo;
-  private TabuleiroInterface tabuleiroInterface;
+  private final PImage[][] imagensPecas;
+  private final int direcao;
+  private final Jogo jogo;
+  private final TabuleiroInterface tabuleiroInterface;
 
   public PromocaoInterface(float x, float y, float tQuadrado, CorPeca cor, Jogo jogo, PImage[][] imagensPecas, TabuleiroInterface tabuleiroInterface) {
     super(x, y, tQuadrado);
@@ -81,6 +81,7 @@ public class PromocaoInterface extends ElementoDeInterface {
       if (alturaHover != -1) {
         jogo.realizarPromocao(tipos[alturaHover]);
         this.tabuleiroInterface.removerPromocaoInterface();
+        this.tabuleiroInterface.verificarECriarResultadoPartidaInterface();
       }
     }
   }

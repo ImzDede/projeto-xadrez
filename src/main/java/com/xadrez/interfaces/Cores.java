@@ -13,4 +13,9 @@ public class Cores {
   public static final Color PROMOCAO_FUNDO_X = new Color(240, 240, 241, 255);
   public static final Color PROMOCAO_X =  new Color(85, 81, 81, 255);
   public static final Color PROMOCAO_HOVER =  new Color(117, 110, 110, 64);
+  public static final Color RESULTADO_SOMBRA = new Color(18, 20, 24, 185);
+  public static final Color RESULTADO_CARTAO = new Color(39, 42, 48);
+  public static final Color RESULTADO_TEXTO = new Color(248, 247, 240);
+  public static final Color RESULTADO_BOTAO = new Color(110, 137, 77);
+  public static final Color RESULTADO_BOTAO_FECHAR = new Color(48, 51, 58);
 }

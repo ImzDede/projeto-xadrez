@@ -26,6 +26,7 @@ public class TabuleiroInterface extends ElementoDeInterface {
   private boolean mostrarPossiveisLances;
   private int indexMeioLanceVisualizado;
   private MeioLanceHistorico meioLanceVisualizado;
+  private ResultadoPartidaInterface resultadoPartidaInterface;
 
   public TabuleiroInterface(float x, float y, float tamanho, Jogo jogo) {
     super(x, y, tamanho);
@@ -36,6 +37,7 @@ public class TabuleiroInterface extends ElementoDeInterface {
     mostrarPossiveisLances = true;
     indexMeioLanceVisualizado = -1;
     meioLanceVisualizado = null;
+    resultadoPartidaInterface = null;
   }
 
   public void carregarImagens(PApplet p) {
@@ -310,6 +312,16 @@ public class TabuleiroInterface extends ElementoDeInterface {
     this.promocaoInterface = null;
   }
 
+  public void removerResultadoPartidaInterface() {
+    this.resultadoPartidaInterface = null;
+  }
+
+  public void verificarECriarResultadoPartidaInterface() {
+    if (jogo.getEstadoPartida() != EstadoPartida.EM_CURSO && jogo.getEstadoPartida() != EstadoPartida.AGUARDANDO_PROMOCAO) {
+      resultadoPartidaInterface = new ResultadoPartidaInterface(0, 0, 600, jogo, this);
+    }
+  }
+
   @Override
   public void draw(PApplet p) {
     desenharQuadrados(p);
@@ -330,17 +342,28 @@ public class TabuleiroInterface extends ElementoDeInterface {
     if (this.promocaoInterface != null) {
       this.promocaoInterface.draw(p);
     }
+
+    if (this.resultadoPartidaInterface != null) {
+      this.resultadoPartidaInterface.draw(p);
+    }
   }
 
   @Override
   public void mouseClicked(PApplet p) {
     if (this.jogo.getEstadoPartida() == EstadoPartida.AGUARDANDO_PROMOCAO && this.promocaoInterface != null && this.meioLanceVisualizado == null) {
       this.promocaoInterface.mouseClicked(p);
+      return;
+    }
+
+    if (this.resultadoPartidaInterface != null) {
+      resultadoPartidaInterface.mouseClicked(p);
+      return;
     }
 
     if (this.jogo.getEstadoPartida() == EstadoPartida.EM_CURSO && this.meioLanceVisualizado == null) {
       this.moverPeca(p);
       this.selecionarDesselecionarPeca(p);
+      this.verificarECriarResultadoPartidaInterface();
     }
 
   }
