@@ -31,12 +31,19 @@ public class Jogo {
   private int contadorLances;
   private ArrayList<LanceCompletoHistorico> historico;
   private static final String chaveRepeticaoInicial = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq";
+  private static final String FEN_INICIAL = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
   public Jogo() {
-    InstanteDoJogo instanteDoJogo = new InstanteDoJogo("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
-    this.carregarInstanteDoJogo(instanteDoJogo);
+    this.reiniciar();
+  }
+
+  public void reiniciar() {
+    this.promocaoPendente = null;
+    this.corPromocao = null;
+    this.coordenadaPromocao = null;
     this.historico = new ArrayList<>();
-    estadoPartida = EstadoPartida.EM_CURSO;
+    this.carregarInstanteDoJogo(new InstanteDoJogo(FEN_INICIAL));
+    this.estadoPartida = EstadoPartida.EM_CURSO;
   }
 
   public Jogo(ArrayList<LanceCompletoHistorico> historico) {
@@ -63,12 +70,17 @@ public class Jogo {
   }
 
   public int getIndexUltimoMeioLance() {
+    if (historico.isEmpty()) return -1;
     int index = (historico.size() - 1) * 2;
     LanceCompletoHistorico ultimoLanceCompleto = historico.getLast();
     if (ultimoLanceCompleto.getMeioLancePreto() != null) {
       index++;
     }
     return index;
+  }
+
+  public int getTotalMeiosLances() {
+    return getIndexUltimoMeioLance() + 1;
   }
 
   private void carregarInstanteDoJogo(InstanteDoJogo instanteDoJogo) {
@@ -99,6 +111,7 @@ public class Jogo {
   }
 
   public void desistir(CorPeca corJogador) {
+    if (estadoPartida != EstadoPartida.EM_CURSO) return;
     estadoPartida = corJogador == CorPeca.BRANCO ? EstadoPartida.DESISTENCIA_BRANCO : EstadoPartida.DESISTENCIA_PRETO;
   }
 
@@ -107,6 +120,9 @@ public class Jogo {
   }
 
   public void realizarJogada(Peca p, Coordenada cDestino) {
+    if (estadoPartida != EstadoPartida.EM_CURSO) {
+      throw new IllegalStateException("A partida não está em andamento");
+    }
 
     if (this.jogadorDaVez != p.getCor()) {
       throw new IllegalStateException("Tentou mover peça sem estar na vez");

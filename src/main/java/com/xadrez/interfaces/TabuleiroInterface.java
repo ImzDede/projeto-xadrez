@@ -55,16 +55,16 @@ public class TabuleiroInterface extends ElementoDeInterface {
   }
 
   public void voltarLance() {
+    if (jogo.getIndexUltimoMeioLance() < 0) {
+      return;
+    }
     if (indexMeioLanceVisualizado == -1) {
-      indexMeioLanceVisualizado = jogo.getIndexUltimoMeioLance() -1;
-      meioLanceVisualizado = jogo.getMeioLance(indexMeioLanceVisualizado);
+      visualizarLance(jogo.getIndexUltimoMeioLance() - 1);
     } else {
       if (indexMeioLanceVisualizado > 0) {
-        indexMeioLanceVisualizado--;
-        meioLanceVisualizado = jogo.getMeioLance(indexMeioLanceVisualizado);
+        visualizarLance(indexMeioLanceVisualizado - 1);
       }
     }
-    pecaSelecionada = null;
   }
 
   public void passarLance() {
@@ -73,14 +73,45 @@ public class TabuleiroInterface extends ElementoDeInterface {
     } else {
       int indexUltimoMeioLance = jogo.getIndexUltimoMeioLance();
       this.indexMeioLanceVisualizado++;
-      if (this.indexMeioLanceVisualizado == indexUltimoMeioLance) {
-        indexMeioLanceVisualizado = -1;
-        meioLanceVisualizado = null;
+      if (this.indexMeioLanceVisualizado >= indexUltimoMeioLance) {
+        sairVisualizacaoHistorica();
       } else {
-        meioLanceVisualizado = jogo.getMeioLance(indexMeioLanceVisualizado);
+        visualizarLance(indexMeioLanceVisualizado);
       }
     }
+  }
+
+  public void visualizarLance(int index) {
+    if (index < 0 || index > jogo.getIndexUltimoMeioLance()) {
+      return;
+    }
+    indexMeioLanceVisualizado = index;
+    meioLanceVisualizado = jogo.getMeioLance(index);
+    limparSelecao();
+  }
+
+  public void sairVisualizacaoHistorica() {
+    indexMeioLanceVisualizado = -1;
+    meioLanceVisualizado = null;
+    limparSelecao();
+  }
+
+  public void limparParaNovaPartida() {
+    sairVisualizacaoHistorica();
+    promocaoInterface = null;
+  }
+
+  private void limparSelecao() {
     pecaSelecionada = null;
+    coordenadasLancesValidosSelecionados = null;
+  }
+
+  public int getIndexMeioLanceVisualizado() {
+    return indexMeioLanceVisualizado;
+  }
+
+  public boolean estaVisualizandoHistorico() {
+    return meioLanceVisualizado != null;
   }
 
   public boolean getMostrarUltimoLance() {
