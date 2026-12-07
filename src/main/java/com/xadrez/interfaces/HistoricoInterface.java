@@ -1,6 +1,7 @@
 package com.xadrez.interfaces;
 
 import com.xadrez.engine.Jogo;
+import com.xadrez.engine.enums.EstadoPartida;
 import com.xadrez.engine.lances.MeioLanceHistorico;
 import processing.core.PApplet;
 import processing.core.PConstants;
@@ -8,7 +9,9 @@ import processing.event.MouseEvent;
 
 import java.awt.Color;
 
-/** Painel de leitura do histórico; a navegação delega a seleção visual ao tabuleiro. */
+/**
+ * Painel de leitura do histórico; a navegação delega a seleção visual ao tabuleiro.
+ */
 public class HistoricoInterface extends ElementoDeInterface {
   private static final int FUNDO = new Color(35, 37, 42).getRGB();
   private static final int FUNDO_LINHA = new Color(48, 51, 58).getRGB();
@@ -82,21 +85,21 @@ public class HistoricoInterface extends ElementoDeInterface {
     p.textSize(13);
     p.textAlign(PConstants.CENTER, PConstants.CENTER);
     p.text(tabuleiro.estaVisualizandoHistorico() ? "Voltar à posição atual" : "Partida na posição atual",
-        x + w / 2, y + h - 26);
+            x + w / 2, y + h - 26);
   }
 
   private void desenharCelula(PApplet p, int indice, MeioLanceHistorico meioLance, float linhaY,
                               float celulaX, float celulaW, int selecionado, int ultimoIndice) {
     if (meioLance == null) return;
     int cor = indice == selecionado ? FUNDO_SELECIONADO
-        : indice == ultimoIndice ? FUNDO_ULTIMO : FUNDO_LINHA;
+            : indice == ultimoIndice ? FUNDO_ULTIMO : FUNDO_LINHA;
     p.fill(cor);
     p.rect(celulaX, linhaY + 2, celulaW, ALTURA_LINHA - 4, 4);
     p.fill(TEXTO);
     p.textSize(15);
     p.textAlign(PConstants.CENTER, PConstants.CENTER);
     p.text(meioLance.getLanceRealizado().getNotacao(), celulaX + celulaW / 2,
-        linhaY + ALTURA_LINHA / 2);
+            linhaY + ALTURA_LINHA / 2);
   }
 
   private float maxDeslocamento(int totalLances) {
@@ -106,33 +109,35 @@ public class HistoricoInterface extends ElementoDeInterface {
 
   @Override
   public void mouseClicked(PApplet p) {
-    if (p.mouseX < x || p.mouseX >= x + w || p.mouseY < y || p.mouseY >= y + h) return;
-    if (p.mouseY >= y + h - ALTURA_RODAPE) {
-      tabuleiro.sairVisualizacaoHistorica();
-      return;
-    }
-    if (p.mouseY < y + TOPO_LISTA || p.mouseY >= y + h - ALTURA_RODAPE) return;
+    if (jogo.getEstadoPartida() != EstadoPartida.AGUARDANDO_PROMOCAO) {
+      if (p.mouseX < x || p.mouseX >= x + w || p.mouseY < y || p.mouseY >= y + h) return;
+      if (p.mouseY >= y + h - ALTURA_RODAPE) {
+        tabuleiro.sairVisualizacaoHistorica();
+        return;
+      }
+      if (p.mouseY < y + TOPO_LISTA || p.mouseY >= y + h - ALTURA_RODAPE) return;
 
-    float posicaoNaLista = p.mouseY - y - TOPO_LISTA + deslocamento;
-    int rodada = (int) (posicaoNaLista / ALTURA_LINHA);
-    float posicaoNaLinha = posicaoNaLista % ALTURA_LINHA;
-    int indice;
-    if (p.mouseX >= x + 55 && p.mouseX < x + 137) {
-      indice = rodada * 2;
-    } else if (p.mouseX >= x + 161 && p.mouseX < x + 243) {
-      indice = rodada * 2 + 1;
-    } else {
-      return;
-    }
-    if (posicaoNaLinha >= 0 && indice < jogo.getTotalMeiosLances()) {
-      tabuleiro.visualizarLance(indice);
+      float posicaoNaLista = p.mouseY - y - TOPO_LISTA + deslocamento;
+      int rodada = (int) (posicaoNaLista / ALTURA_LINHA);
+      float posicaoNaLinha = posicaoNaLista % ALTURA_LINHA;
+      int indice;
+      if (p.mouseX >= x + 55 && p.mouseX < x + 137) {
+        indice = rodada * 2;
+      } else if (p.mouseX >= x + 161 && p.mouseX < x + 243) {
+        indice = rodada * 2 + 1;
+      } else {
+        return;
+      }
+      if (posicaoNaLinha >= 0 && indice < jogo.getTotalMeiosLances()) {
+        tabuleiro.visualizarLance(indice);
+      }
     }
   }
 
   public void mouseWheel(MouseEvent event) {
     if (event.getX() < x || event.getX() >= x + w || event.getY() < y + TOPO_LISTA
-        || event.getY() >= y + h - ALTURA_RODAPE) return;
+            || event.getY() >= y + h - ALTURA_RODAPE) return;
     deslocamento = PApplet.constrain(deslocamento + event.getCount() * ALTURA_LINHA,
-        0, maxDeslocamento(jogo.getTotalMeiosLances()));
+            0, maxDeslocamento(jogo.getTotalMeiosLances()));
   }
 }

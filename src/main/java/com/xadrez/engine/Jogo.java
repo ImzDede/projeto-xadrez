@@ -15,15 +15,12 @@ import com.xadrez.engine.utilitarios.Utils;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.concurrent.CancellationException;
-import java.util.concurrent.CompletableFuture;
 
 public class Jogo {
   private Tabuleiro tabuleiro;
   private CorPeca jogadorDaVez;
   private EstadoPartida estadoPartida;
-  private CompletableFuture<TipoPeca> promocaoPendente;
-  private CorPeca corPromocao;
+  private Peca peaoPromocao;
   private Coordenada coordenadaPromocao;
   private int contadorMeioLances;
   private int contadorLances;
@@ -36,8 +33,7 @@ public class Jogo {
   }
 
   public void reiniciar() {
-    this.promocaoPendente = null;
-    this.corPromocao = null;
+    this.peaoPromocao = null;
     this.coordenadaPromocao = null;
     this.historico = new ArrayList<>();
     this.carregarInstanteDoJogo(new InstanteDoJogo(FEN_INICIAL));
@@ -97,7 +93,7 @@ public class Jogo {
   }
 
   public CorPeca getCorPromocao() {
-    return corPromocao;
+    return peaoPromocao != null ? peaoPromocao.getCor() : null;
   }
 
   public Tabuleiro getTabuleiro() {
@@ -143,7 +139,7 @@ public class Jogo {
     }
 
     if (precisaPromoverPeao(p, cDestino)) {
-      this.promocao(p, cDestino);
+      this.definirEstadoDePromocao(p, cDestino);
     } else {
       this.finalizarJogada(p, cDestino, null);
     }
@@ -209,40 +205,35 @@ public class Jogo {
     return null;
   }
 
-  public void promocao(Peca p, Coordenada cDestino) {
+  public void definirEstadoDePromocao(Peca p, Coordenada cDestino) {
     this.estadoPartida = EstadoPartida.AGUARDANDO_PROMOCAO;
-    this.promocaoPendente = new CompletableFuture<>();
+    this.peaoPromocao = p;
     this.coordenadaPromocao = cDestino;
-    this.corPromocao = p.getCor();
-
-    this.promocaoPendente
-            .thenAccept(tipoPeca -> {
-              if (tipoPeca == TipoPeca.REI || tipoPeca == TipoPeca.PEAO) {
-                throw new IllegalArgumentException("Tipo para promoção errado");
-              }
-
-              if (tipoPeca == null) {
-                throw new CancellationException("Promoção cancelada");
-              }
-
-              this.finalizarJogada(p, cDestino, tipoPeca);
-            })
-            .exceptionally(erro -> {
-              System.out.println(erro.getMessage());
-              estadoPartida = EstadoPartida.EM_CURSO;
-              return null;
-            });
   }
 
   public void realizarPromocao(TipoPeca tipoPeca) {
-    if (this.promocaoPendente == null) {
+    if (this.estadoPartida != EstadoPartida.AGUARDANDO_PROMOCAO) {
       throw new IllegalStateException("Nenhuma promoção pendente");
     }
 
-    this.promocaoPendente.complete(tipoPeca);
+    if (tipoPeca == null) {
+      this.peaoPromocao = null;
+      this.coordenadaPromocao = null;
+      this.estadoPartida = EstadoPartida.EM_CURSO;
+      return;
+    }
+
+    if (tipoPeca == TipoPeca.REI || tipoPeca == TipoPeca.PEAO) {
+      throw new IllegalArgumentException("Tipo para promoção errado");
+    }
+
+    Peca peao = this.peaoPromocao;
+    Coordenada destino = this.coordenadaPromocao;
+
+    this.peaoPromocao = null;
     this.coordenadaPromocao = null;
-    this.corPromocao = null;
-    this.promocaoPendente = null;
+
+    this.finalizarJogada(peao, destino, tipoPeca);
   }
 
   private boolean precisaPromoverPeao(Peca p, Coordenada cDestino) {
