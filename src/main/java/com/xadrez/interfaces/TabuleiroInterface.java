@@ -187,9 +187,11 @@ public class TabuleiroInterface extends ElementoDeInterface {
 
   private void desenharQuadradosHover(PApplet p) {
     Coordenada c = coordenadaHover(p);
-    p.fill(Cores.HOVER.getRGB());
-    DimensoesQuadrado q = getDimensoesQuadrado(c);
-    p.rect(q.x, q.y, q.t, q.t);
+    if (Utils.dentroTabuleiro(c)) {
+      p.fill(Cores.HOVER.getRGB());
+      DimensoesQuadrado q = getDimensoesQuadrado(c);
+      p.rect(q.x, q.y, q.t, q.t);
+    }
   }
 
   private void desenharPecas(PApplet p) {
@@ -209,7 +211,7 @@ public class TabuleiroInterface extends ElementoDeInterface {
         for (int y = 0; y < 8; y++) {
           PecaTipoCor peca = matriz[x][y];
           if (peca != null) {
-            DimensoesQuadrado q = getDimensoesQuadrado(x,y);
+            DimensoesQuadrado q = getDimensoesQuadrado(x, y);
             p.image(this.imagensPecas[peca.corPeca().ordinal()][peca.tipoPeca().ordinal()], q.x + 0.1f * q.t, q.y + 0.1f * q.t, q.t * 0.8f, q.t * 0.8f);
           }
         }
