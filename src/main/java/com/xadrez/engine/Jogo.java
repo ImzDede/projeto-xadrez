@@ -18,8 +18,6 @@ import java.util.Collections;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 
-import static processing.core.PApplet.println;
-
 public class Jogo {
   private Tabuleiro tabuleiro;
   private CorPeca jogadorDaVez;
@@ -160,10 +158,6 @@ public class Jogo {
     this.cadastrarHistorico(lanceRealizado, instante, p);
 
     this.estadoPartida = this.checarEstadoPartida();
-    if (estadoPartida != EstadoPartida.EM_CURSO && estadoPartida != EstadoPartida.AGUARDANDO_PROMOCAO) {
-      //REMOVER
-      println(estadoPartida);
-    }
   }
 
   private void atualizarPeaoPromovido(Peca p, Coordenada cDestino, TipoPeca promocao) {
