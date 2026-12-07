@@ -9,10 +9,14 @@ import com.xadrez.engine.utilitarios.Utils;
 import java.util.ArrayList;
 
 public class Peao extends Peca {
-  public static final int PONTUACAO = 1;
 
   public Peao(CorPeca cor, Coordenada coordenada, Tabuleiro tabuleiro) {
     super(cor, coordenada, tabuleiro);
+  }
+
+  @Override
+  public int getPontuacao() {
+    return 1;
   }
 
   @Override

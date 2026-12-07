@@ -10,7 +10,6 @@ import java.util.ArrayList;
 
 public abstract class Peca {
   private final CorPeca cor;
-  private int PONTUACAO;
   private Coordenada coordenada;
   protected Tabuleiro tabuleiro;
 
@@ -19,6 +18,8 @@ public abstract class Peca {
     this.coordenada = coordenada;
     this.tabuleiro = tabuleiro;
   }
+
+  public abstract int getPontuacao();
 
   public Coordenada getCoordenada() {
     return coordenada;

@@ -113,6 +113,15 @@ public class Jogo {
     estadoPartida = corJogador == CorPeca.BRANCO ? EstadoPartida.DESISTENCIA_BRANCO : EstadoPartida.DESISTENCIA_PRETO;
   }
 
+  public int getPontuacao(CorPeca corJogador) {
+    int pontuacao = 0;
+    ArrayList<Peca> pecas = tabuleiro.pecasPorCor(corJogador);
+    for (Peca p : pecas) {
+      pontuacao += p.getPontuacao();
+    }
+    return pontuacao;
+  }
+
   public void mudarJogadorDaVez() {
     this.jogadorDaVez = this.jogadorDaVez == CorPeca.BRANCO ? CorPeca.PRETO : CorPeca.BRANCO;
   }

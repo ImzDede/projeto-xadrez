@@ -9,10 +9,14 @@ import com.xadrez.engine.utilitarios.Utils;
 import java.util.ArrayList;
 
 public class Cavalo extends Peca {
-  public static final int PONTUACAO = 0;
 
   public Cavalo(CorPeca cor, Coordenada coordenada, Tabuleiro tabuleiro) {
     super(cor, coordenada, tabuleiro);
+  }
+
+  @Override
+  public int getPontuacao() {
+    return 3;
   }
 
   @Override

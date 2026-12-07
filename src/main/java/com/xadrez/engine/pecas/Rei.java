@@ -9,7 +9,6 @@ import com.xadrez.engine.utilitarios.Utils;
 import java.util.ArrayList;
 
 public class Rei extends Peca {
-  public static final int PONTUACAO = 0;
   private boolean roqueMaior;
   private boolean roqueMenor;
 
@@ -17,6 +16,11 @@ public class Rei extends Peca {
     super(cor, coordenada, tabuleiro);
     roqueMaior = true;
     roqueMenor = true;
+  }
+
+  @Override
+  public int getPontuacao() {
+    return 0;
   }
 
   @Override
