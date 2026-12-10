@@ -81,6 +81,7 @@ public class PromocaoInterface extends ElementoDeInterface {
         this.tabuleiroInterface.verificarECriarResultadoPartidaInterface(historicoInterface);
         if (alturaHover != 4) {
           historicoInterface.adicionarNovoBotao();
+          tabuleiroInterface.atualizarCapturasEPontos(-1);
         }
       }
     }

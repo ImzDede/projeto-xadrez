@@ -40,15 +40,13 @@ public class TabuleiroInterface extends ElementoDeInterface {
       return;
     }
     meioLanceVisualizado = jogo.getMeioLance(index);
-    brancasInterface.atualizarCapturadasEPontos(index);
-    pretasInterface.atualizarCapturadasEPontos(index);
+    atualizarCapturasEPontos(index);
     limparSelecao();
   }
 
   public void sairVisualizacaoHistorica() {
     meioLanceVisualizado = null;
-    brancasInterface.atualizarCapturadasEPontos(-1);
-    pretasInterface.atualizarCapturadasEPontos(-1);
+    atualizarCapturasEPontos(-1);
     limparSelecao();
   }
 
@@ -215,6 +213,11 @@ public class TabuleiroInterface extends ElementoDeInterface {
     p.rect(q2.x, q2.y, q2.t, q2.t);
   }
 
+  public void atualizarCapturasEPontos(int indexMeioLanceVisualizado) {
+    brancasInterface.atualizarCapturadasEPontos(indexMeioLanceVisualizado);
+    pretasInterface.atualizarCapturadasEPontos(indexMeioLanceVisualizado);
+  }
+
   private void moverPeca(PApplet p, HistoricoInterface historicoInterface) {
     Peca peca = this.pecaSelecionada;
     if (peca != null) {
@@ -228,8 +231,7 @@ public class TabuleiroInterface extends ElementoDeInterface {
             criarPromocaoInterface(jogo.getCoordenadaPromocao(), jogo.getCorPromocao());
           } else {
             historicoInterface.adicionarNovoBotao();
-            brancasInterface.atualizarCapturadasEPontos(-1);
-            pretasInterface.atualizarCapturadasEPontos(-1);
+            atualizarCapturasEPontos(-1);
           }
           this.pecaSelecionada = null;
           this.coordenadasLancesValidosSelecionados = null;
