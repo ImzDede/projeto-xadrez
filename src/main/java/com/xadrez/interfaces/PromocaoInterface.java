@@ -79,7 +79,9 @@ public class PromocaoInterface extends ElementoDeInterface {
         jogo.realizarPromocao(tipos[alturaHover]);
         this.tabuleiroInterface.removerPromocaoInterface();
         this.tabuleiroInterface.verificarECriarResultadoPartidaInterface(historicoInterface);
-        historicoInterface.adicionarNovoBotao();
+        if (alturaHover != 4) {
+          historicoInterface.adicionarNovoBotao();
+        }
       }
     }
   }
