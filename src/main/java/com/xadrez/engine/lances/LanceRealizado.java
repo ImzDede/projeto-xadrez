@@ -46,6 +46,10 @@ public class LanceRealizado {
     return coordDestino;
   }
 
+  public TipoPeca getPecaCapturada() {
+    return pecaCapturada;
+  }
+
   private String notacao() {
     String notacao = "";
 

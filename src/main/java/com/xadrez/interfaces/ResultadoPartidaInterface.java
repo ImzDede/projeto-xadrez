@@ -16,7 +16,7 @@ public class ResultadoPartidaInterface extends ElementoDeInterface {
   private String mensagem;
   private String descricao;
 
-  public ResultadoPartidaInterface(float x, float y, float tamanho, Jogo jogo, TabuleiroInterface tabuleiro) {
+  public ResultadoPartidaInterface(float x, float y, float tamanho, Jogo jogo, TabuleiroInterface tabuleiro, HistoricoInterface historicoInterface) {
     super(x, y, tamanho);
     this.jogo = jogo;
     this.tabuleiro = tabuleiro;
@@ -27,12 +27,12 @@ public class ResultadoPartidaInterface extends ElementoDeInterface {
     cartaoY = y + (h - cartaoH) / 2;
 
     float botaoW = cartaoW * 0.58f;
-    float botaoH = 42;
+    float botaoH = cartaoH * 0.23f;
     float botaoX = x + (w - botaoW) / 2;
     float botaoY = cartaoY + cartaoH * 0.63f;
     Runnable operacao = () -> {
       jogo.reiniciar();
-      tabuleiro.limparParaNovaPartida();
+      tabuleiro.limparParaNovaPartida(historicoInterface);
       tabuleiro.removerResultadoPartidaInterface();
     };
     botaoReiniciar = new BotaoInterface(
@@ -41,21 +41,21 @@ public class ResultadoPartidaInterface extends ElementoDeInterface {
             botaoW,
             botaoH,
             7f,
-            Cores.RESULTADO_BOTAO,
-            Cores.RESULTADO_TEXTO,
+            Cores.VERDE_BOTAO,
+            Cores.TEXTO,
             Cores.HOVER,
             "Reiniciar Jogo",
             operacao);
 
-    float tamanhoBFechar = cartaoW/14.5f;
+    float tamanhoBFechar = cartaoW / 14.5f;
     botaoFechar = new BotaoInterface(
-            cartaoX + cartaoW - tamanhoBFechar - 12f,
-            cartaoY + 12f,
+            cartaoX + cartaoW - tamanhoBFechar - w*0.02f,
+            cartaoY + w*0.02f,
             tamanhoBFechar,
             tamanhoBFechar,
             0f,
-            Cores.RESULTADO_BOTAO_FECHAR,
-            Cores.RESULTADO_TEXTO,
+            Cores.CINZA_2,
+            Cores.TEXTO,
             Cores.HOVER,
             "x",
             tabuleiro::removerResultadoPartidaInterface
@@ -86,17 +86,17 @@ public class ResultadoPartidaInterface extends ElementoDeInterface {
     if (mensagem == null) return;
 
     p.pushStyle();
-    p.fill(Cores.RESULTADO_SOMBRA.getRGB());
+    p.fill(Cores.RESULTADO_SOMBRA);
     p.rect(x, y, w, h);
 
-    p.fill(Cores.RESULTADO_CARTAO.getRGB());
+    p.fill(Cores.CINZA_1);
     p.rect(cartaoX, cartaoY, cartaoW, cartaoH, 12);
 
-    p.fill(Cores.RESULTADO_TEXTO.getRGB());
+    p.fill(Cores.TEXTO);
     p.textAlign(PConstants.CENTER, PConstants.CENTER);
-    p.textSize(27);
+    p.textSize(w*0.045f);
     p.text(mensagem, x + w / 2, cartaoY + cartaoH * 0.36f);
-    p.textSize(18);
+    p.textSize(w*0.03f);
     p.text(descricao, x + w / 2, cartaoY + cartaoH * 0.5f);
 
     p.popStyle();
@@ -105,7 +105,6 @@ public class ResultadoPartidaInterface extends ElementoDeInterface {
     botaoFechar.draw(p);
   }
 
-  @Override
   public void mouseClicked(PApplet p) {
     if (mensagem == null) return;
     botaoReiniciar.mouseClicked(p);

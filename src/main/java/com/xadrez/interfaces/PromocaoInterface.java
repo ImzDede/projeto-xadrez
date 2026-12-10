@@ -1,20 +1,19 @@
 package com.xadrez.interfaces;
 
+import com.xadrez.App;
 import com.xadrez.engine.Jogo;
 import com.xadrez.engine.enums.CorPeca;
 import com.xadrez.engine.enums.TipoPeca;
 import processing.core.PApplet;
-import processing.core.PImage;
 
 public class PromocaoInterface extends ElementoDeInterface {
   private final CorPeca cor;
   private final TipoPeca[] tipos;
-  private final PImage[][] imagensPecas;
   private final int direcao;
   private final Jogo jogo;
   private final TabuleiroInterface tabuleiroInterface;
 
-  public PromocaoInterface(float x, float y, float tQuadrado, CorPeca cor, Jogo jogo, PImage[][] imagensPecas, TabuleiroInterface tabuleiroInterface) {
+  public PromocaoInterface(float x, float y, float tQuadrado, CorPeca cor, Jogo jogo, TabuleiroInterface tabuleiroInterface) {
     super(x, y, tQuadrado);
     this.cor = cor;
     this.tipos = new TipoPeca[]{
@@ -25,7 +24,6 @@ public class PromocaoInterface extends ElementoDeInterface {
             null
     };
     this.jogo = jogo;
-    this.imagensPecas = imagensPecas;
     this.direcao = cor == CorPeca.BRANCO ? 1 : -1;
     this.tabuleiroInterface = tabuleiroInterface;
   }
@@ -49,15 +47,15 @@ public class PromocaoInterface extends ElementoDeInterface {
     p.rect(x, y, w, h);
     for (int i = 0; i < 5; i++) {
       if (i < 4) {
-        p.fill(Cores.PROMOCAO_FUNDO.getRGB());
+        p.fill(Cores.PROMOCAO_FUNDO);
         p.rect(this.x, this.y + i * w * direcao, w, w);
-        p.image(this.imagensPecas[cor.ordinal()][tipos[i].ordinal()], this.x + 0.1f * w, this.y + 0.1f * w + i * w * direcao, w * 0.8f, w * 0.8f);
+        p.image(App.imagensPecas[cor.ordinal()][tipos[i].ordinal()], this.x + 0.1f * w, this.y + 0.1f * w + i * w * direcao, w * 0.8f, w * 0.8f);
       } else {
         float fator = direcao == 1 ? 0 : (float) -0.5;
-        p.fill(Cores.PROMOCAO_FUNDO_X.getRGB());
+        p.fill(Cores.PROMOCAO_FUNDO_X);
         p.rect(this.x, this.y + (i+fator) * w * direcao, w, w / 2);
         p.textAlign(PApplet.CENTER, PApplet.CENTER);
-        p.fill(Cores.PROMOCAO_X.getRGB());
+        p.fill(Cores.PROMOCAO_X);
         p.textSize(w/3);
         p.text("x", this.x + w / 2, this.y + (i+fator) * w * direcao + w / 4);
       }
@@ -65,7 +63,7 @@ public class PromocaoInterface extends ElementoDeInterface {
 
     int alturaHover = this.alturaHover(p);
     if (alturaHover != -1) {
-      p.fill(Cores.PROMOCAO_HOVER.getRGB());
+      p.fill(Cores.PROMOCAO_HOVER);
       if (alturaHover < 4) {
         p.rect(this.x, this.y + alturaHover * w * direcao, w, w);
       } else {
@@ -75,13 +73,13 @@ public class PromocaoInterface extends ElementoDeInterface {
     }
   }
 
-    @Override
-    public void mouseClicked (PApplet p){
+    public void mouseClicked (PApplet p, HistoricoInterface historicoInterface){
       int alturaHover = this.alturaHover(p);
       if (alturaHover != -1) {
         jogo.realizarPromocao(tipos[alturaHover]);
         this.tabuleiroInterface.removerPromocaoInterface();
-        this.tabuleiroInterface.verificarECriarResultadoPartidaInterface();
+        this.tabuleiroInterface.verificarECriarResultadoPartidaInterface(historicoInterface);
+        historicoInterface.adicionarNovoBotao();
       }
     }
   }

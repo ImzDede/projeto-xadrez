@@ -1,6 +1,5 @@
 package com.xadrez.engine.enums;
 
-//Quando adicionar cronometro, adicionar acabou tempo branco, acabou tempo preto e acabou tempo, mas adversário sem material
 public enum EstadoPartida {
   EM_CURSO,
   AGUARDANDO_PROMOCAO,

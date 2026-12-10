@@ -11,6 +11,7 @@ import com.xadrez.engine.lances.MeioLanceHistorico;
 import com.xadrez.engine.pecas.Peao;
 import com.xadrez.engine.pecas.Peca;
 import com.xadrez.engine.records.InfoTabuleiroEHistorico;
+import com.xadrez.engine.records.PecaTipoCor;
 import com.xadrez.engine.utilitarios.Utils;
 
 import java.util.ArrayList;
@@ -25,6 +26,7 @@ public class Jogo {
   private int contadorMeioLances;
   private int contadorLances;
   private ArrayList<LanceCompletoHistorico> historico;
+  private static final String FEN_PECAS_INICIAL = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
   private static final String chaveRepeticaoInicial = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq";
   private static final String FEN_INICIAL = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
@@ -38,15 +40,6 @@ public class Jogo {
     this.historico = new ArrayList<>();
     this.carregarInstanteDoJogo(new InstanteDoJogo(FEN_INICIAL));
     this.estadoPartida = EstadoPartida.EM_CURSO;
-  }
-
-  public Jogo(ArrayList<LanceCompletoHistorico> historico) {
-    this.historico = historico;
-    MeioLanceHistorico ultimoMeioLance = getUltimoMeioLance();
-    String codigoFen = ultimoMeioLance.getInstanteDoJogo().getCodigoFen();
-    InstanteDoJogo instanteDoJogo = new InstanteDoJogo(codigoFen);
-    this.carregarInstanteDoJogo(instanteDoJogo);
-    estadoPartida = this.checarEstadoPartida();
   }
 
   public MeioLanceHistorico getUltimoMeioLance() {
@@ -109,13 +102,57 @@ public class Jogo {
     estadoPartida = corJogador == CorPeca.BRANCO ? EstadoPartida.DESISTENCIA_BRANCO : EstadoPartida.DESISTENCIA_PRETO;
   }
 
-  public int getPontuacao(CorPeca corJogador) {
+  public int getPontuacao(CorPeca corJogador, int indexMeioLanceVisualizado) {
     int pontuacao = 0;
-    ArrayList<Peca> pecas = tabuleiro.pecasPorCor(corJogador);
-    for (Peca p : pecas) {
-      pontuacao += p.getPontuacao();
+    PecaTipoCor[][] pecas;
+    if (indexMeioLanceVisualizado != -1) {
+      pecas = this.getMeioLance(indexMeioLanceVisualizado).getInstanteDoJogo().getMatrizPecas();
+    } else {
+      MeioLanceHistorico ultimoMeioLance = this.getUltimoMeioLance();
+      if (ultimoMeioLance != null) {
+        pecas = this.getUltimoMeioLance().getInstanteDoJogo().getMatrizPecas();
+      } else {
+        pecas = InstanteDoJogo.matrizPecasTipoCorPorFen(FEN_PECAS_INICIAL);
+      }
+    }
+    for (PecaTipoCor[] l : pecas) {
+      for (PecaTipoCor p : l) {
+        if (p != null) {
+          if (p.corPeca() == corJogador) {
+            pontuacao += Utils.pontuacaoPorPeca(p.tipoPeca());
+          }
+        }
+      }
     }
     return pontuacao;
+  }
+
+  public ArrayList<TipoPeca> getCapturadas(CorPeca corJogador, int indexMeioLanceVisualizado) {
+    ArrayList<TipoPeca> capturadas = new ArrayList<>();
+    ArrayList<MeioLanceHistorico> meioLances = meioLancesJogador(corJogador, indexMeioLanceVisualizado);
+    for (MeioLanceHistorico l : meioLances) {
+      TipoPeca capturada = l.getLanceRealizado().getPecaCapturada();
+      if (capturada != null) {
+        capturadas.add(capturada);
+      }
+    }
+    return capturadas;
+  }
+
+  private ArrayList<MeioLanceHistorico> meioLancesJogador(CorPeca corJogador, int indexMaximo) {
+    ArrayList<MeioLanceHistorico> meioLances = new ArrayList<>();
+    int ultimoIndex = indexMaximo == -1 ? getIndexUltimoMeioLance() : indexMaximo;
+    int primeiroIndice = corJogador == CorPeca.BRANCO ? 0 : 1;
+
+    for (int i = primeiroIndice; i <= ultimoIndex; i += 2) {
+      MeioLanceHistorico meioLance = getMeioLance(i);
+
+      if (meioLance != null) {
+        meioLances.add(meioLance);
+      }
+    }
+
+    return meioLances;
   }
 
   public void mudarJogadorDaVez() {

@@ -23,6 +23,5 @@ public abstract class ElementoDeInterface {
   }
 
   abstract public void draw(PApplet p);
-  abstract public void mouseClicked(PApplet p);
 
 }

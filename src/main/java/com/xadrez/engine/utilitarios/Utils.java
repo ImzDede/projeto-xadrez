@@ -133,4 +133,14 @@ public class Utils {
     };
   }
 
+  public static int pontuacaoPorPeca(TipoPeca tipoPeca) {
+    return switch (tipoPeca) {
+      case PEAO -> 1;
+      case CAVALO, BISPO -> 3;
+      case TORRE -> 5;
+      case DAMA -> 9;
+      case REI -> 0;
+    };
+  }
+
 }
